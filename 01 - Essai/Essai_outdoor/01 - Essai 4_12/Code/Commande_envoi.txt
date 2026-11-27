@@ -1,0 +1,30 @@
+// ---------------- Template de commande pour upload -----------------
+esptool.py --chip esp32 --port "PORT à flash" --baud 921600 write_flash 0x10000 "Nom du .bin"
+
+// ---------------- Commande pour code "UWB (Retour console)"  -----------------
+esptool.py --chip esp32 --port "PORT à flash" --baud 921600 write_flash 0x10000 "Nom du .bin"
+
+// ---------------- Commande pour code "ESP-NOW (latence et range)"  -----------------
+esptool.py --chip esp32 --port COM6 --baud 921600 write_flash 0x10000 ESP_D1.bin
+esptool.py --chip esp32 --port COM7 --baud 921600 write_flash 0x10000 ESP_D2.bin
+
+// ---------------- Commande pour code "Console & contrôle (CC)" -----------------
+esptool.py --chip esp32 --port COM7 --baud 921600 write_flash 0x10000 CC_B.bin
+esptool.py --chip esp32 --port COM6 --baud 921600 write_flash 0x10000 CC_D.bin
+
+// ---------------- Commande pour code "Deux Drones (2D)" -----------------
+esptool.py --chip esp32 --port COM6 --baud 921600 write_flash 0x10000 2D_D1.bin
+esptool.py --chip esp32 --port COM9 --baud 921600 write_flash 0x10000 2D_D2.bin
+
+// ---------------- Commande pour code "Trois Drones (3D)" -----------------
+esptool.py --chip esp32 --port COM6 --baud 921600 write_flash 0x10000 3D_D1.bin
+esptool.py --chip esp32 --port COM9 --baud 921600 write_flash 0x10000 3D_D2.bin
+esptool.py --chip esp32 --port COM5 --baud 921600 write_flash 0x10000 3D_D3.bin
+
+
+// ---------------- Rappel des COMs -----------------
+UWB-1 : CC:DB:A7:06:8E:08 / 0xCC, 0xDB, 0xA7, 0x06, 0x8E, 0x08 - Drone 1 - COM6
+UWB-2 : CC:DB:A7:07:B9:78 / 0xCC, 0xDB, 0xA7, 0x07, 0xB9, 0x78 - Drone 2 - COM9
+UWB-3 : 0C:B8:15:6D:5C:30 / 0x0C, 0xB8, 0x15, 0x6D, 0x5C, 0x30 - Drone 3 - COM5
+UWB-4 : 0C:B8:15:6D:4E:74 / 0x0C, 0xB8, 0x15, 0x6D, 0x4E, 0x74 - Drone 4 - COM13
+UWB-5 : CC:DB:A7:07:15:50 / 0xCC, 0xDB, 0xA7, 0x07, 0x15, 0x50 - Base - COM7 
