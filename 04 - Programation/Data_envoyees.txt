@@ -1,0 +1,14 @@
+
+Echange de données pour le vol en formation de 2 drones :
+
+
+Données propres au drone suiveur : 
+
+- Sa vitesse NED du Pixhawk 4 
+- Son cap (yaw) 
+- Distance UWB avec le leader
+
+Données reçues du drone leader :
+
+- Vitesse NED du leader
+- Cap du leader (yaw)
