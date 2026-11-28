@@ -102,7 +102,7 @@ static void requestMessage(uint16_t message_id, float frequency_hz) {
 //  Initialisation
 // ---------------------------------------------------------------
 bool initMAVLINK() {
-  s_serial.setRxBufferSize(RX_BUFFER_SIZE);   // AVANT begin()
+  s_serial.setRxBufferSize(RX_BUFFER_SIZE);   
 #if SIM_MODE
   s_serial.begin(PIXHAWK_BAUDRATE);          // USB : pas de broches
 #else

@@ -1,0 +1,25 @@
+﻿  MODEL DRONE :
+ 
+
+  1 CIRCULAR REFERENCE LOOPS FOUND
+ 
+
+   LOOP #  1
+
+   Depth of loop is 5
+
+Feature number 39 (COMPONENT, id = 4193) 
+  in model DRONE refers to:
+
+Feature number 60 (COORDINATE SYSTEM, id = 8490) 
+  in model SUPPORT_CAM_CARTER_AVANT must follow after:
+
+Feature number 58 (EXTRUDE_23, id = 8369) 
+  in model SUPPORT_CAM_CARTER_AVANT refers to:
+
+Feature number 56 (EXTRUDE_21, id = 8309) 
+  in model SUPPORT_CAM_CARTER_AVANT refers to:
+
+Feature number 39 (COMPONENT, id = 4193) 
+  in model DRONE - circle closed.
+

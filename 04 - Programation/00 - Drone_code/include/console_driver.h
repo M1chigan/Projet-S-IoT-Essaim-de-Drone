@@ -6,7 +6,7 @@
 //----------------------------------------------
 // ------------ Lexique de console -------------
 //---------------------------------------------- 
-
+//Définitions des modes de commandes (pour lecture et traitement)
 #define CMD_STATUS  1
 #define CMD_MODE    2
 #define CMD_TAKEOFF 3
@@ -17,7 +17,7 @@
 //----------------------------------------------
 // ----------------- Package -------------------
 //----------------------------------------------
-
+//Format des communications d'un retour d'information à la base
 struct __attribute__((packed)) Pkt_console {
   uint8_t  type;       // PKT_CONSOLE (1 octect)
   uint8_t  id;         // Identifiant (1 octect)
@@ -28,6 +28,6 @@ struct __attribute__((packed)) Pkt_console {
 //----------------------------------------------
 // ----------- Fonction publiques --------------
 //----------------------------------------------
-void process_order(uint8_t commande, float arg,float arg2);
-void console_update();
-void say(const char* fmt, ...);
+void process_order(uint8_t commande, float arg,float arg2); //Fonction qui traite l'information après reconnaissance du format "Plt_Console"
+void console_update(); //Vérifie l'ACK des commande et les réponses du pixhawk et les renvoie à la base 
+void say(const char* fmt, ...); //Fonction de formatage des informations dans la tram "Pkt_Console" puis envoie des données à celle-ci

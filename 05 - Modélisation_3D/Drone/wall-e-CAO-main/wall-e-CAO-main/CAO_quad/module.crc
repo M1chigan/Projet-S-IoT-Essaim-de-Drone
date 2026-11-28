@@ -1,0 +1,97 @@
+﻿  MODEL MODULE :
+ 
+
+  4 CIRCULAR REFERENCE LOOPS FOUND
+ 
+
+   LOOP #  1
+
+   Depth of loop is 3
+
+Feature number 6 (COMPONENT, id = 224) 
+  in model MODULE refers to:
+
+Feature number 6 (EXTRUDE_1, id = 381) 
+  in model FIXATION_SERVO refers to:
+
+Feature number 6 (COMPONENT, id = 224) 
+  in model MODULE - circle closed.
+
+
+   LOOP #  2
+
+   Depth of loop is 7
+
+Feature number 11 (COMPONENT, id = 417) 
+  in model MODULE refers to:
+
+Feature number 7 (EXTRUDE_1, id = 530) 
+  in model SUPPORT_MODULE_2 must follow after:
+
+Feature number 6 (EXTERN COPY GEOM, id = 499) 
+  in model SUPPORT_MODULE_2 refers to:
+
+Feature number 17 (PUBLISHED GEOMETRY, id = 416) 
+  in model MODULE must follow after:
+
+Feature number 16 (ZONE, id = 151) 
+  in model MODULE refers to:
+
+Feature number 13 (COMPONENT, id = 771) 
+  in model MODULE must follow after:
+
+Feature number 11 (COMPONENT, id = 417) 
+  in model MODULE - circle closed.
+
+
+   LOOP #  3
+
+   Depth of loop is 7
+
+Feature number 12 (SKETCH_2, id = 751) 
+  in model MODULE refers to:
+
+Feature number 7 (EXTRUDE_1, id = 530) 
+  in model SUPPORT_MODULE_2 must follow after:
+
+Feature number 6 (EXTERN COPY GEOM, id = 499) 
+  in model SUPPORT_MODULE_2 refers to:
+
+Feature number 17 (PUBLISHED GEOMETRY, id = 416) 
+  in model MODULE must follow after:
+
+Feature number 16 (ZONE, id = 151) 
+  in model MODULE refers to:
+
+Feature number 13 (COMPONENT, id = 771) 
+  in model MODULE must follow after:
+
+Feature number 12 (SKETCH_2, id = 751) 
+  in model MODULE - circle closed.
+
+
+   LOOP #  4
+
+   Depth of loop is 7
+
+Feature number 12 (SKETCH_2, id = 751) 
+  in model MODULE refers to:
+
+Feature number 9 (EXTRUDE_2, id = 779) 
+  in model SUPPORT_MODULE_2 must follow after:
+
+Feature number 6 (EXTERN COPY GEOM, id = 499) 
+  in model SUPPORT_MODULE_2 refers to:
+
+Feature number 17 (PUBLISHED GEOMETRY, id = 416) 
+  in model MODULE must follow after:
+
+Feature number 16 (ZONE, id = 151) 
+  in model MODULE refers to:
+
+Feature number 13 (COMPONENT, id = 771) 
+  in model MODULE must follow after:
+
+Feature number 12 (SKETCH_2, id = 751) 
+  in model MODULE - circle closed.
+

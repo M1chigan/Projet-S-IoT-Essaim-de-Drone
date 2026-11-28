@@ -2,24 +2,24 @@
 esptool.py --chip esp32 --port "PORT à flash" --baud 921600 write_flash 0x10000 "Nom du .bin"
 
 // ---------------- Commande pour code "UWB (Retour console)"  -----------------
-esptool.py --chip esp32 --port "PORT à flash" --baud 921600 write_flash 0x10000 "Nom du .bin"
+esptool --chip esp32 --port COM13 --baud 921600 write-flash 0x10000 firmware.bin
 
 // ---------------- Commande pour code "ESP-NOW (latence et range)"  -----------------
-esptool.py --chip esp32 --port COM6 --baud 921600 write_flash 0x10000 ESP_D1.bin
-esptool.py --chip esp32 --port COM7 --baud 921600 write_flash 0x10000 ESP_D2.bin
+esptool.py --chip esp32 --port COM6 --baud 921600 write-flash 0x10000 ESP_D1.bin
+esptool.py --chip esp32 --port COM7 --baud 921600 write-flash 0x10000 ESP_D2.bin
 
 // ---------------- Commande pour code "Console & contrôle (CC)" -----------------
-esptool.py --chip esp32 --port COM7 --baud 921600 write_flash 0x10000 CC_B.bin
-esptool.py --chip esp32 --port COM6 --baud 921600 write_flash 0x10000 CC_D.bin
+esptool.py --chip esp32 --port COM7 --baud 921600 write-flash 0x10000 CC_B.bin
+esptool.py --chip esp32 --port COM6 --baud 921600 write-flash 0x10000 CC_D.bin
 
 // ---------------- Commande pour code "Deux Drones (2D)" -----------------
-esptool.py --chip esp32 --port COM6 --baud 921600 write_flash 0x10000 2D_D1.bin
-esptool.py --chip esp32 --port COM9 --baud 921600 write_flash 0x10000 2D_D2.bin
+esptool.py --chip esp32 --port COM6 --baud 921600 write-flash 0x10000 2D_D1.bin
+esptool.py --chip esp32 --port COM9 --baud 921600 write-flash 0x10000 2D_D2.bin
 
 // ---------------- Commande pour code "Trois Drones (3D)" -----------------
-esptool.py --chip esp32 --port COM6 --baud 921600 write_flash 0x10000 3D_D1.bin
-esptool.py --chip esp32 --port COM9 --baud 921600 write_flash 0x10000 3D_D2.bin
-esptool.py --chip esp32 --port COM5 --baud 921600 write_flash 0x10000 3D_D3.bin
+esptool.py --chip esp32 --port COM6 --baud 921600 write-flash 0x10000 3D_D1.bin
+esptool.py --chip esp32 --port COM9 --baud 921600 write-flash 0x10000 3D_D2.bin
+esptool.py --chip esp32 --port COM5 --baud 921600 write-flash 0x10000 3D_D3.bin
 
 
 // ---------------- Rappel des COMs -----------------

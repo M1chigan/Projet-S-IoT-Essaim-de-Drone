@@ -1,11 +1,8 @@
 // ---------------------------------------------
 // ---------------- Desciption -----------------
 //----------------------------------------------
-
-
-
-
-
+//Gestion du protocol de communication
+//Initialise, permet l'envoyer de donnés, gères les packages
 //----------------------------------------------
 
 
@@ -37,8 +34,8 @@ static uint8_t BASE_MAC[6] = {0xCC, 0xDB, 0xA7, 0x07, 0x15, 0x50};
 // Commenté la ligne correspond au drone courant
 static uint8_t D1_MAC[6] = {0xCC, 0xDB, 0xA7, 0x06, 0x8E, 0x08}; 
 static uint8_t D2_MAC[6] = {0xCC, 0xDB, 0xA7, 0x07, 0x15, 0x50};
-static uint8_t D3_MAC[6] = {0x0C, 0xB8, 0x15, 0x6D, 0x5C}; 
-
+static uint8_t D3_MAC[6] = {0x0C, 0xB8, 0x15, 0x6D, 0x5C, 0x30}; 
+static uint8_t D4_MAC[6] = {0x0C, 0xB8, 0x15, 0x6D, 0x4E, 0x74}; 
 //------------------------------------------------
 //             Structure Trame
 //------------------------------------------------
@@ -100,6 +97,8 @@ bool initcom() {
   esp_now_add_peer(&peer);
   memcpy(peer.peer_addr, D3_MAC, 6);
   esp_now_add_peer(&peer);
+  memcpy(peer.peer_addr, D4_MAC, 6);
+  esp_now_add_peer(&peer);
 
   // On appelle OnRecv quand message reçu
   esp_now_register_recv_cb(onRecv);
@@ -146,9 +145,9 @@ void send_msg2base(const char* msg) {
     p.id   = DRONE_ID;
     p.t_ms = millis();
     strncpy(p.msg, msg, sizeof(p.msg) - 1);       
-    esp_now_send(BASE_MAC, (uint8_t*)&p, sizeof(p));
+    esp_now_send(D4_MAC, (uint8_t*)&p, sizeof(p));
 }
-
+  
 void send2all(float d,float z,Attitude a, GPS gps) {
     Pkt p;
     p.id = DRONE_ID;

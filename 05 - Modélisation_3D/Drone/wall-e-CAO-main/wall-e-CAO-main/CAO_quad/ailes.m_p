@@ -1,0 +1,50 @@
+﻿MASS PROPERTIES OF THE ASSEMBLY AILES
+
+VOLUME =  4.4068341e+06  MM^3
+SURFACE AREA =  6.5413744e+05  MM^2
+AVERAGE DENSITY =  6.8691174e-11 TONNE / MM^3
+MASS =  3.0271061e-04 TONNE 
+CENTER OF GRAVITY with respect to ASM_ACS0 coordinate frame:
+X   Y   Z     1.8709079e-01  3.0274099e+01 -1.1107769e+02  MM
+
+INERTIA with respect to ASM_ACS0 coordinate frame:  (TONNE * MM^2)
+
+INERTIA TENSOR:
+Ixx Ixy Ixz  5.7028160e+00 -1.6443667e-03  2.8324632e-03
+Iyx Iyy Iyz -1.6443667e-03  3.5552739e+01  9.8789036e-01
+Izx Izy Izz  2.8324632e-03  9.8789036e-01  3.0425604e+01
+
+INERTIA at CENTER OF GRAVITY with respect to ASM_ACS0 coordinate frame:  (TONNE * MM^2)
+
+INERTIA TENSOR:
+Ixx Ixy Ixz  1.6904549e+00  7.0187812e-05 -3.4583518e-03
+Iyx Iyy Iyz  7.0187812e-05  3.1817808e+01 -3.0057966e-02
+Izx Izy Izz -3.4583518e-03 -3.0057966e-02  3.0148153e+01
+
+PRINCIPAL MOMENTS OF INERTIA:  (TONNE * MM^2)
+I1  I2  I3   1.6904544e+00  3.0147612e+01  3.1818349e+01
+
+ROTATION MATRIX from ASM_ACS0 orientation to PRINCIPAL AXES:
+       1.00000       -0.00012        0.00000
+       0.00000        0.01799       -0.99984
+       0.00012        0.99984        0.01799
+
+ROTATION ANGLES from ASM_ACS0 orientation to PRINCIPAL AXES (degrees):
+angles about x  y  z  88.969          0.000          0.000 
+
+RADII OF GYRATION with respect to PRINCIPAL AXES:
+R1  R2  R3 7.4728784e+01  3.1558230e+02  3.2420895e+02  MM
+
+---------------------------------------------
+
+MASS PROPERTIES OF COMPONENTS OF THE ASSEMBLY
+(in assembly units and the ASM_ACS0 coordinate frame)
+
+   DENSITY             MASS          C.G.:  X        Y         Z
+
+                      CLEF_AILES            MATERIAL:                                 CARB
+         1.80000e-09  1.04050e-05  0.00000e+00  3.31045e+01 -6.68216e-02
+                      AILE_G_ASM            MATERIAL:                              UNKNOWN
+         6.64142e-11  1.46246e-04  2.65879e+02  3.01726e+01 -1.14979e+02
+                      AILE_D_ASM            MATERIAL:                              UNKNOWN
+         6.64202e-11  1.46059e-04 -2.65831e+02  3.01741e+01 -1.15079e+02

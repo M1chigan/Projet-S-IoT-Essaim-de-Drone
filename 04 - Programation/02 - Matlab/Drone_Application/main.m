@@ -34,7 +34,7 @@ function main()
 
     %---------------- Fenêtre principale ----------------
     fig = uifigure('Name', 'Drone_application', ...
-        'Position', [100, 100, 1200, 800], 'Color', [0.1 0.1 0.1]);
+        'Position', [125 50, 1200, 800], 'Color', [0.1 0.1 0.1]);
     layout = uigridlayout(fig, [2, 1]);
     layout.RowHeight = {'3x', '1x'};
     layout.Padding   = [0 0 0 0];
