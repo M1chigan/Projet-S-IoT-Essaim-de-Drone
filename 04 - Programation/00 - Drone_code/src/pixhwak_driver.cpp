@@ -43,6 +43,7 @@ static uint32_t s_mode  = 0;
 static Attitude s_att;  static bool s_att_new = false;
 static GPS      s_gps;  static bool s_gps_new = false;
 static Altitude s_alt;  static bool s_alt_new = false;
+static Speed  s_speed;  static bool s_speed_new = false;
 
 static uint16_t s_ack_cmd = 0;  static uint8_t s_ack_res = 0;
 static bool     s_ack_new = false;
@@ -180,6 +181,14 @@ void pixhawk_update() {
         break;
       }
 
+      case MAVLINK_MSG_ID_LOCAL_POSITION_NED: {
+        mavlink_local_position_ned_t lp;
+        mavlink_msg_local_position_ned_decode(&msg, &lp);
+        s_speed.vx = lp.vx; s_speed.vy=lp.vy; s_speed.vz=lp.vz;
+        s_speed_new = true;
+        break;
+      }
+
       case MAVLINK_MSG_ID_GLOBAL_POSITION_INT: {
         mavlink_global_position_int_t gp;
         mavlink_msg_global_position_int_decode(&msg, &gp);
@@ -287,6 +296,10 @@ bool pixhawk_get_attitude(Attitude* a) {
 bool pixhawk_get_gps(GPS* g) {
   if (!s_gps_new) return false;
   s_gps_new = false;  *g = s_gps;  return true;
+}
+bool pixhawk_get_speed (Speed* s) {
+  if (!s_speed_new) return false;
+  s_gps_new = false;  *s = s_speed;  return true;
 }
 bool pixhawk_get_altitude(Altitude* a) {
   if (!s_alt_new) return false;

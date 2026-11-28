@@ -40,5 +40,9 @@ constexpr int8_t  PIXHAWK_RX_PIN   = 21;
 constexpr int8_t  PIXHAWK_TX_PIN   = 22; 
 //Connecter RX sur TX_pixhawk et TX sur RX_pixhawk
 
+// ---------- Réglages du Channel wifi  ----------
+const uint8_t  CHANNEL     = 1;
+//------------------------------------------------
+
 
 

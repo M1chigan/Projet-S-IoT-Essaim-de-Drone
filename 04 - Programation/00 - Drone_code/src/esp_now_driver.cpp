@@ -15,6 +15,7 @@
 #include "console_driver.h"
 #include "pixhawk_driver.h"
 #include <stddef.h>
+#include "drone_data.h"
 
 
 // Raccourci : Drone courant = drone ou on upload le code 
@@ -25,10 +26,6 @@ Drone 3 (UWB_3) => ID = 3 & MAC = 0x0C, 0xB8, 0x15, 0x6D, 0x5C, 0x30
 Base (UWB_5) => ID = 5 & MAC = 0xCC, 0xDB, 0xA7, 0x07, 0x15, 0x50
 */
 
-// ---------- Réglages ----------
-const uint8_t  CHANNEL     = 1;
-//-------------------------------
-
 static uint8_t BCAST[6] = {0xFF,0xFF,0xFF,0xFF,0xFF,0xFF};
 static uint8_t BASE_MAC[6] = {0xCC, 0xDB, 0xA7, 0x07, 0x15, 0x50}; 
 // Commenté la ligne correspond au drone courant
@@ -36,36 +33,19 @@ static uint8_t D1_MAC[6] = {0xCC, 0xDB, 0xA7, 0x06, 0x8E, 0x08};
 static uint8_t D2_MAC[6] = {0xCC, 0xDB, 0xA7, 0x07, 0x15, 0x50};
 static uint8_t D3_MAC[6] = {0x0C, 0xB8, 0x15, 0x6D, 0x5C, 0x30}; 
 static uint8_t D4_MAC[6] = {0x0C, 0xB8, 0x15, 0x6D, 0x4E, 0x74}; 
-//------------------------------------------------
-//             Structure Trame
-//------------------------------------------------
-struct __attribute__((packed)) Pkt {
-  uint8_t  type;      //PKT_TELEM
-  uint8_t  id;
-  uint32_t t_ms;
-  float    d, z;
-  Attitude a;
-  GPS      gps;
-};
 
 
-struct __attribute__((packed)) Pkt_base {
-  uint8_t  type;       // PKT_ORDER
-  uint8_t  id;        
-  uint32_t t_ms;
-  uint8_t  commande;
-  float    arg, arg2;
-};
-
+// ---------------------------------------------
+// ----- OnRecv (Active quand message reçu) ----
+//----------------------------------------------
 static void onRecv(const uint8_t* mac, const uint8_t* data, int len) {
   if (len == sizeof(Pkt)) {
     Pkt p;
     memcpy(&p, data, sizeof(p));
-    Serial.printf("id=%u t=%lu ms d=%.3f\n", p.id, (unsigned long)p.t_ms, p.d);
+    drones_data_population(p);
   }
 
   if (len == sizeof(Pkt_base)) {
- 
     Pkt_base p;
     memcpy(&p, data, sizeof(p));
     process_order(p.commande, p.arg,p.arg2);
@@ -104,15 +84,17 @@ bool initcom() {
   esp_now_register_recv_cb(onRecv);
   return true; 
 }
-
-void send2drone(uint8_t id, float d,float z,Attitude a, GPS gps) {
-    Pkt p;
-    p.id = DRONE_ID;
+// ---------------------------------------------
+// ------------ Envoie de TELEM ----------------
+//----------------------------------------------
+void send2drone(uint8_t id, float d1,float d2,float d3, Altitude z, const Attitude& a, const GPS& gps,const Speed& speed) {
+    Pkt p = {};
+    p.type = PKT_TELEM;
+    p.id   = DRONE_ID;
     p.t_ms = millis();
-    p.d = d;
+    p.d1 = d1;  p.d2 = d2;  p.d3 = d3;
     p.z = z;
-    p.gps = gps;
-    p.a = a;
+    p.a = a;  p.gps = gps; p.speed= speed;
 
 switch (id) {
     case 1:
@@ -127,18 +109,33 @@ switch (id) {
 }
 }
 
-
-// esp_now_driver.cpp
-void send2base(float d, float z, const Attitude& a, const GPS& gps) {
+void send2base(float d1,float d2,float d3, Altitude z, const Attitude& a, const GPS& gps,const Speed& speed) {
     Pkt p = {};
     p.type = PKT_TELEM;
     p.id   = DRONE_ID;
     p.t_ms = millis();
-    p.d = d;  p.z = z;
-    p.a = a;  p.gps = gps;
+    p.d1 = d1;  p.d2 = d2;  p.d3 = d3;
+    p.z = z;
+    p.a = a;  p.gps = gps; p.speed= speed;
     esp_now_send(BASE_MAC, (uint8_t*)&p, sizeof(p));
 }
 
+void send2all(float d1,float d2,float d3, Altitude z, const Attitude& a, const GPS& gps,const Speed& speed) {
+    Pkt p = {};
+    p.type = PKT_TELEM;
+    p.id   = DRONE_ID;
+    p.t_ms = millis();
+    p.d1 = d1;  p.d2 = d2;  p.d3 = d3;
+    p.z = z;
+    p.a = a;  p.gps = gps; p.speed= speed;
+
+  esp_now_send(BCAST, (uint8_t*)&p, sizeof(p));
+}
+
+
+// ---------------------------------------------
+// -------- Envoie de retour Console -----------
+//----------------------------------------------
 void send_msg2base(const char* msg) {
     Pkt_console p = {};
     p.type = PKT_CONSOLE;
@@ -147,19 +144,5 @@ void send_msg2base(const char* msg) {
     strncpy(p.msg, msg, sizeof(p.msg) - 1);       
     esp_now_send(D4_MAC, (uint8_t*)&p, sizeof(p));
 }
-  
-void send2all(float d,float z,Attitude a, GPS gps) {
-    Pkt p;
-    p.id = DRONE_ID;
-    p.t_ms = millis();
-    p.d = d;
-    p.z = z;
-    p.gps = gps;
-    p.a = a;
-
-  esp_now_send(BCAST, (uint8_t*)&p, sizeof(p));
-
-}
-
 
 

@@ -10,7 +10,7 @@ struct Attitude { float roll = 0, pitch = 0, yaw = 0; };           // radians
 struct GPS      { int32_t lat_e7 = 0, lon_e7 = 0, alt_mm = 0;
                   uint8_t fix_type = 0, satellites = 0; };
 struct Altitude { float amsl_m = 0; };                              // metres
-
+struct Speed {float vx = 0,vy = 0,vz = 0;}; 
 
 // ---------------------------------------------
 // ----------- Fonction publiques --------------
@@ -23,6 +23,7 @@ bool pixhawk_armed(); // Connaitre état de l'armement
 uint32_t pixhawk_mode(); // Connaitre mode actif
 bool pixhawk_get_attitude(Attitude* a);   //Obtenir attitude du Drone (true si nouvelle donnee)
 bool pixhawk_get_gps(GPS* gps); //Obtenir GPS du Drone (true si nouvelle donnee)
+bool pixhawk_get_speed(Speed* speed);
 bool pixhawk_get_altitude(Altitude* alt); //Obtenir Altitude du Drone (true si nouvelle donnee)
 bool pixhawk_get_ack(uint16_t* command, uint8_t* result);  //Connaître l'ACK d'un ordre
 bool pixhawk_get_status_text(char* buffer, size_t max_len, uint8_t* severity); //Connaitre ce qu'il se passe sur le drone 
