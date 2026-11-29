@@ -2,7 +2,7 @@
 #include <stdint.h>
  
 constexpr float max_speed = 6; // Utiliser dans le Innovation Gate Filter(m/s)
-
+const uint32_t MATLAB_BAUDRATE = 115200;
 //----------------------------------------------
 // ------------ Gestion des PIN ----------------
 //----------------------------------------------

@@ -1,10 +1,11 @@
 #include "WString.h"
 #include <Arduino.h>
 #include <esp_now_driver.h>
+#include "config.h"
 
 String buffer = "";
 int escState = 0; 
-int DRONE_ID = 3; 
+int DRONE_ID = 1; 
 float ALT_MAX = 70;
 
 bool echoMode = true; 
@@ -145,7 +146,7 @@ void executeCommand(String cmd) {
 }
 
 void setup() {
-  Serial.begin(115200);
+  Serial.begin(MATLAB_BAUDRATE);
   Serial.println("Console ESP32 prete. Tape 'help'.");
   initcom();
 }

@@ -13,24 +13,24 @@ enum : uint8_t { PKT_TELEM = 1, PKT_CONSOLE = 2 , PKT_ORDER = 3 };
 //             Structure Trame
 //------------------------------------------------
 struct __attribute__((packed)) Pkt {
-  uint8_t  type;      //PKT_TELEM
-  uint8_t  id;
-  uint32_t t_ms;
-  float    d1,d2,d3;
-  Attitude a;
-  GPS      gps;
-  Speed speed;
-  Altitude z;
-};
+  uint8_t  type;      //PKT_TELEM [1 octect]
+  uint8_t  id;                  //[1 octect]
+  uint32_t t_ms;                //[4 octects]
+  float    d1,d2,d3;            //[12 octects]
+  Attitude a;                   //[12 octects]
+  GPS      gps;                 //[14 octects]
+  Speed speed;                  //[12 octects]
+  Altitude z;                   //[4 octects]
+}; //[60 octects]
 
 
 struct __attribute__((packed)) Pkt_base {
-  uint8_t  type;       // PKT_ORDER
-  uint8_t  id;        
-  uint32_t t_ms;
-  uint8_t  commande;
-  float    arg, arg2;
-};
+  uint8_t  type;       // PKT_ORDER[1 octect]
+  uint8_t  id;                   //[1 octect]
+  uint32_t t_ms;                 //[4 octects]
+  uint8_t  commande;             //[1 octect]
+  float    arg, arg2;            //[8 octects]
+};//[15 octects]
 
 //----------------------------------------------
 // ----------- Fonction publiques --------------

@@ -16,13 +16,16 @@
 //------------------------------------------------
 
 struct __attribute__((packed)) Pkt {
-  uint8_t  type;    // PKT_TELEM
-  uint8_t  id;
-  uint32_t t_ms;
-  float    d, z;
-  Attitude a;
-  GPS      gps;
-};
+  uint8_t  type;      //PKT_TELEM [1 octect]
+  uint8_t  id;                  //[1 octect]
+  uint32_t t_ms;                //[4 octects]
+  float    d1,d2,d3;            //[12 octects]
+  Attitude a;                   //[12 octects]
+  GPS      gps;                 //[14 octects]
+  Speed speed;                  //[12 octects]
+  Altitude z;                   //[4 octects]
+}; //[60 octects]
+
 
 struct __attribute__((packed)) Pkt_base {
   uint8_t  type;       // PKT_ORDER
@@ -45,35 +48,37 @@ struct __attribute__((packed)) Pkt_console {
 // ---------------- Fonctions ------------------
 //----------------------------------------------
 
+static void send_frame(const uint8_t* data, int len) {
+  if (len < 1 || len > 250) return;
+  uint8_t frame[3 + 250 + 1];
+  frame[0] = 0xAA;
+  frame[1] = 0x55;
+  frame[2] = (uint8_t)len;
+  uint8_t cs = 0;
+  for (int i = 0; i < len; i++) { frame[3 + i] = data[i]; cs ^= data[i]; }
+  frame[3 + len] = cs;
+  Serial.write(frame, 4 + len);
+}
 
 static Pkt s_last[8];
-
 
 //Code s'activant quand l'ESP-NOW reçoit un message. 
 static void onRecv(const uint8_t* mac, const uint8_t* data, int len) {
   if (len < 1) return;
 
-  switch (data[0]) {                       
-
-    case PKT_TELEM: {
+  switch (data[0]) {
+    case PKT_TELEM:
       if (len != sizeof(Pkt)) return;
-      Pkt p;
-      memcpy(&p, data, sizeof(p));
-      if (p.id < 8) s_last[p.id] = p;     
+      send_frame(data, len);
       break;
-    }
 
-    case PKT_CONSOLE: {
+    case PKT_CONSOLE:
       if (len != sizeof(Pkt_console)) return;
-      Pkt_console p;
-      memcpy(&p, data, sizeof(p));
-      p.msg[sizeof(p.msg) - 1] = '\0';    
-      Serial.printf("[drone %u] %s\n", p.id, p.msg);
+      send_frame(data, len);
       break;
-    }
 
     default:
-      break;                   
+      break;
   }
 }
 

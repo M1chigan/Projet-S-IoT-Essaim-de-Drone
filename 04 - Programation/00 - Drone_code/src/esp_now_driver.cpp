@@ -4,8 +4,6 @@
 //Gestion du protocol de communication
 //Initialise, permet l'envoyer de donnés, gères les packages
 //----------------------------------------------
-
-
 #include "esp_now_driver.h"
 #include <Arduino.h>
 #include <WiFi.h>
@@ -30,7 +28,7 @@ static uint8_t BCAST[6] = {0xFF,0xFF,0xFF,0xFF,0xFF,0xFF};
 static uint8_t BASE_MAC[6] = {0xCC, 0xDB, 0xA7, 0x07, 0x15, 0x50}; 
 // Commenté la ligne correspond au drone courant
 static uint8_t D1_MAC[6] = {0xCC, 0xDB, 0xA7, 0x06, 0x8E, 0x08}; 
-static uint8_t D2_MAC[6] = {0xCC, 0xDB, 0xA7, 0x07, 0x15, 0x50};
+static uint8_t D2_MAC[6] = {0xCC, 0xDB, 0xA7, 0x07, 0xB9, 0x78};
 static uint8_t D3_MAC[6] = {0x0C, 0xB8, 0x15, 0x6D, 0x5C, 0x30}; 
 static uint8_t D4_MAC[6] = {0x0C, 0xB8, 0x15, 0x6D, 0x4E, 0x74}; 
 
@@ -142,7 +140,7 @@ void send_msg2base(const char* msg) {
     p.id   = DRONE_ID;
     p.t_ms = millis();
     strncpy(p.msg, msg, sizeof(p.msg) - 1);       
-    esp_now_send(D4_MAC, (uint8_t*)&p, sizeof(p));
+    esp_now_send(BASE_MAC, (uint8_t*)&p, sizeof(p));
 }
 
 

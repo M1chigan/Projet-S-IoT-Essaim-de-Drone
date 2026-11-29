@@ -3,15 +3,16 @@ function main()
     delete(findall(groot, 'Type', 'figure'));
 
     % Initialisation/lecture du port COM
-    PORT = "COM13";   % À modifier selon le port de l'ESP
+    PORT = "COM7";   % À modifier selon le port de l'ESP
     s = serialport(PORT, 115200);
     cleanupObj = onCleanup(@() clear('s'));
     pause(1.5); flush(s);
     
     txtBuf = '';
     % Variables de package
-    LEN_TELEM = 41;
+    LEN_TELEM = 60;
     LEN_CONS  = 156;
+    obsPending = {};
 
     % 3D du drone
     L = 2; W = 1; H = 0.3;
@@ -44,6 +45,7 @@ function main()
     tab1 = uitab(tabs, 'Title', 'Attitude 3D');
     tab2 = uitab(tabs, 'Title', 'Formation');
     tab3 = uitab(tabs, 'Title', 'Valeurs numériques');
+    tab4 = uitab(tabs, 'Title', 'Observer');
 
     %---------------- Console ----------------
     consolePanel = uipanel(layout, 'Title', 'Console', ...
@@ -89,11 +91,54 @@ function main()
 end
 
     % Envoie un message dans la console de l'application
-    function log_console(msg)
-        v = [sortie.Value(:); {char(msg)}];
-        if numel(v) > 500, v = v(end-499:end); end
-        sortie.Value = v;
-        scroll(sortie, 'bottom');
+        function log_console(msg)
+            v = [sortie.Value(:); {char(msg)}];
+            if numel(v) > 500, v = v(end-499:end); end
+            sortie.Value = v;
+            scroll(sortie, 'bottom');
+        end
+        function obsUpdateMode(btn)
+            if btn.Value
+                btn.Text = 'Mode: Formatted Data';
+                btn.BackgroundColor = [0.2, 0.6, 0.3];
+            else
+                btn.Text = 'Mode: Hexadecimal';
+                btn.BackgroundColor = [0.2, 0.4, 0.7];
+            end
+        end
+    
+       function obs_push(str)
+        obsPending{end+1, 1} = char(str);
+        if numel(obsPending) > 3000          % garde-fou en pause prolongée
+            obsPending = obsPending(end-2499:end);
+        end
+    end
+    
+    function obs_flush()
+        if isempty(obsPending), return; end
+        if obsPauseBtn.Value, return; end    % en pause : on garde en mémoire, on n'affiche pas
+        cur = obsLog.Value;
+        if isempty(cur), cur = {''}; end
+        cur = [cur(:); obsPending];
+        if numel(cur) > 1000, cur = cur(end-799:end); end
+        obsLog.Value = cur;
+        scroll(obsLog, 'bottom');
+        obsPending = {};
+    end
+
+    function obsUpdatePause(btn)
+        if btn.Value
+            btn.Text = 'Reprendre';
+            btn.BackgroundColor = [0.2, 0.6, 0.3];
+        else
+            btn.Text = 'Pause';
+            btn.BackgroundColor = [0.8, 0.6, 0.1];
+        end
+    end
+
+    function obsClear()
+        obsPending = {};
+        obsLog.Value = {''};
     end
 
     %Permet d'écrire les retours de la console
@@ -206,26 +251,63 @@ end
      end
 
      %----------------- Valeurs numériques -----------------
-     mainGrid_3 = uigridlayout(tab3, [1, 3]);
-     mainGrid_3.BackgroundColor = [0.15, 0.15, 0.15];
+    mainGrid_3 = uigridlayout(tab3, [1, 3]);
+    mainGrid_3.BackgroundColor = [0.15, 0.15, 0.15];
+    
+    tblData = gobjects(1, 3);
+    paramNames = { ...
+        'Roll (°)'; 'Pitch (°)'; 'Yaw (°)'; ...
+        'd1'; 'd2'; 'd3'; ...
+        'Altitude z AMSL (m)'; 'Altitude GPS (m)'; ...
+        'Latitude'; 'Longitude'; 'Fix GPS'; 'Satellites'; ...
+        'Vx (m/s)'; 'Vy (m/s)'; 'Vz (m/s)'; ...
+        'Vitesse sol (m/s)'; 'Vitesse 3D (m/s)'; ...
+        'Temps (s)'};
+    nParam = numel(paramNames);
+    
+    for i = 1:3
+        pnl = uipanel(mainGrid_3, 'Title', sprintf('Drone %d', i), ...
+            'BackgroundColor', [0.2, 0.2, 0.2], 'ForegroundColor', 'white', 'FontSize', 14);
+        pnlLayout = uigridlayout(pnl, [1, 1]);
+        pnlLayout.Padding = [5 5 5 5];
+        tblData(i) = uitable(pnlLayout, ...
+            'ColumnName', {'Paramètre', 'Valeur'}, ...
+            'ColumnWidth', {140, '1x'}, ...
+            'RowName', [], ...
+            'Data', [paramNames, repmat({'--'}, nParam, 1)], ...
+            'BackgroundColor', [0.15 0.15 0.15; 0.2 0.2 0.2], ...
+            'ForegroundColor', 'white');
+    end
+    %----------------- Observer -----------------
+    obsGrid = uigridlayout(tab4, [2, 1]);
+    obsGrid.RowHeight = {'1x', 50};
+    obsGrid.BackgroundColor = [0.15, 0.15, 0.15];
 
-     tblData = gobjects(1, 3);
-     paramNames = {'Roll (°)'; 'Pitch (°)'; 'Yaw (°)'; 'Distance (m)'; 'Altitude (m)'; ...
-         'Latitude'; 'Longitude'; 'Satellites'; 'Temps (s)'};
+    obsLog = uitextarea(obsGrid, 'Editable', 'off', 'BackgroundColor', 'black', ...
+        'FontColor', 'green', 'FontName', 'Consolas', 'FontSize', 12);
+    obsLog.Layout.Row = 1;
 
-     for i = 1:3
-         pnl = uipanel(mainGrid_3, 'Title', sprintf('Drone %d', i), ...
-             'BackgroundColor', [0.2, 0.2, 0.2], 'ForegroundColor', 'white', 'FontSize', 14);
-         pnlLayout = uigridlayout(pnl, [1, 1]);
-         pnlLayout.Padding = [5 5 5 5];
-         tblData(i) = uitable(pnlLayout, ...
-             'ColumnName', {'Paramètre', 'Valeur'}, ...
-             'ColumnWidth', {120, '1x'}, ...
-             'RowName', [], ...
-             'Data', [paramNames, repmat({'--'}, 9, 1)], ...
-             'BackgroundColor', [0.15 0.15 0.15; 0.2 0.2 0.2], ...
-             'ForegroundColor', 'white');
-     end
+    obsBottom = uigridlayout(obsGrid, [1, 3]);
+    obsBottom.ColumnWidth = {220, 140, 140};
+    obsBottom.BackgroundColor = [0.15, 0.15, 0.15];
+    obsBottom.Layout.Row = 2;
+    
+    obsModeBtn = uibutton(obsBottom, 'state', ...
+        'Text', 'Mode: Hexadecimal', ...
+        'ValueChangedFcn', @(btn, ~) obsUpdateMode(btn), ...
+        'BackgroundColor', [0.2, 0.4, 0.7], 'FontColor', 'white', 'FontSize', 12);
+    obsModeBtn.Layout.Column = 1;
+    
+    obsClearBtn = uibutton(obsBottom, 'Text', 'Clear Terminal', ...
+        'ButtonPushedFcn', @(~,~) obsClear(), ...
+        'BackgroundColor', [0.7, 0.3, 0.3], 'FontColor', 'white');
+    obsClearBtn.Layout.Column = 2;
+    
+    obsPauseBtn = uibutton(obsBottom, 'state', ...
+        'Text', 'Pause', ...
+        'ValueChangedFcn', @(btn, ~) obsUpdatePause(btn), ...
+        'BackgroundColor', [0.8, 0.6, 0.1], 'FontColor', 'white', 'FontSize', 12);
+    obsPauseBtn.Layout.Column = 3;
 
      %------------------------------------------------
      %            Gestion de l'information
@@ -234,11 +316,18 @@ end
         
         
          % 1) Lecture série
-         n = s.NumBytesAvailable;
-         if n > 0
-             data = read(s, n, "uint8");
-             buf  = [buf, uint8(data(:).')];
-         end
+        n = s.NumBytesAvailable;
+        if n > 0
+            data = read(s, n, "uint8");
+            buf  = [buf, uint8(data(:).')];
+        
+            if ~obsModeBtn.Value          % mode hexadécimal : octets bruts
+                for p = 1:32:numel(data)  % lignes de 32 octets max
+                    chunk = data(p:min(p+31, numel(data)));
+                    obs_push(strjoin(upper(string(dec2hex(chunk(:), 2))), ' '));
+                end
+            end
+        end
 
         % 2) Décodage des trames AA 55 | len | payload | XOR
         while ~isempty(buf)
@@ -271,7 +360,7 @@ end
 
             switch len
             % ---------- Cas 1 :  Trame Drone pour console ----------
-                case LEN_CONS
+          case LEN_CONS
             % type = pl(1)  (PKT_CONSOLE)
             id   = double(pl(2));
             t_s  = double(typecast(pl(3:6), 'uint32')) / 1000.0;
@@ -281,59 +370,96 @@ end
             txt  = char(raw(:).');
             txt  = regexprep(txt, '[^\x20-\x7E]', '?');  
 
-            log_console(sprintf('[%8.3f s] Drone %d : %s', t_s, id, txt));
+            log_console(sprintf('[Drone %d] : %s', id, txt));
+            if obsModeBtn.Value
+                obs_push(sprintf('[CONSOLE %8.3f s] Drone %d : %s', t_s, id, txt));
+            end
 
             % ---------- Cas 2 :  Trame télémetrie ----------
-                case LEN_TELEM
-             droneId = double(pl(1));
-             if droneId < 1 || droneId > 3, continue; end
+          case LEN_TELEM   % 60 octets, pl(1) = type
+            droneId = double(pl(2));
+            if droneId < 1 || droneId > 3, continue; end
+        
+            t  = double(typecast(pl(3:6), 'uint32')) / 1000.0;
+        
+            d1 = double(typecast(pl(7:10),  'single'));
+            d2 = double(typecast(pl(11:14), 'single'));
+            d3 = double(typecast(pl(15:18), 'single'));
+            d  = d1;
+        
+            % Attitude (radians)
+            roll  = double(typecast(pl(19:22), 'single'));
+            pitch = double(typecast(pl(23:26), 'single'));
+            yaw   = double(typecast(pl(27:30), 'single'));
+        
+            % GPS
+            lat        = double(typecast(pl(31:34), 'int32')) / 1e7;
+            lon        = double(typecast(pl(35:38), 'int32')) / 1e7;
+            alt        = double(typecast(pl(39:42), 'int32')) / 1000.0;   % mm -> m
+            fix_type   = double(pl(43));
+            satellites = double(pl(44));
+        
+            % Vitesse (m/s)
+            vx = double(typecast(pl(45:48), 'single'));
+            vy = double(typecast(pl(49:52), 'single'));
+            vz = double(typecast(pl(53:56), 'single'));
+        
+            % Altitude AMSL (m)
+            z  = double(typecast(pl(57:60), 'single'));
+        
+            % Angles en radians pour les matrices, en degrés pour l'affichage
+            roll_corr = roll;  pitch_corr = pitch;  yaw_corr = yaw;
+            rollD = rad2deg(roll); pitchD = rad2deg(pitch); yawD = rad2deg(yaw);
+        
+            droneState(droneId).roll  = roll_corr;
+            droneState(droneId).pitch = pitch_corr;
+            droneState(droneId).yaw   = yaw_corr;
+        
+            Rx = [1 0 0; 0 cos(roll_corr) -sin(roll_corr); 0 sin(roll_corr) cos(roll_corr)];
+            Ry = [cos(pitch_corr) 0 sin(pitch_corr); 0 1 0; -sin(pitch_corr) 0 cos(pitch_corr)];
+            Rz = [cos(yaw_corr) -sin(yaw_corr) 0; sin(yaw_corr) cos(yaw_corr) 0; 0 0 1];
+            R  = Rz * Ry * Rx;
+            h(droneId).Vertices = (R * V')';
+        
+            if isnan(lat0), lat0 = lat; lon0 = lon; end
+            x = (lon - lon0) * 111320 * cosd(lat0);   % est (m)
+            y = (lat - lat0) * 111320;                % nord (m)
+        
+            ttl(droneId).String = {sprintf('Drone %d', droneId), ...
+                sprintf('R: %.1f° | P: %.1f° | Y: %.1f°', rollD, pitchD, yawD), ...
+                sprintf('Dist: %.2fm | Sats: %d', d, satellites)};
+        
+            set(h_profil(droneId), 'XData', d, 'YData', z);
+            set(h_dessus(droneId), 'XData', x, 'YData', y);
+        
+            vSol = hypot(vx, vy);
+            v3D  = sqrt(vx^2 + vy^2 + vz^2);
+            
+            newValues = { ...
+                sprintf('%.2f', rollD); sprintf('%.2f', pitchD); sprintf('%.2f', yawD); ...
+                sprintf('%.3f', d1); sprintf('%.3f', d2); sprintf('%.3f', d3); ...
+                sprintf('%.2f', z); sprintf('%.2f', alt); ...
+                sprintf('%.7f', lat); sprintf('%.7f', lon); ...
+                sprintf('%d', fix_type); sprintf('%d', satellites); ...
+                sprintf('%.2f', vx); sprintf('%.2f', vy); sprintf('%.2f', vz); ...
+                sprintf('%.2f', vSol); sprintf('%.2f', v3D); ...
+                sprintf('%.3f', t)};
+            tblData(droneId).Data(:, 2) = newValues;
 
-             t          = double(typecast(pl(2:5),   'uint32')) / 1000.0;
-             d          = double(typecast(pl(6:9),   'single'));
-             z          = double(typecast(pl(10:13), 'single'));
-             lat        = double(typecast(pl(14:17), 'int32')) / 1e7;
-             lon        = double(typecast(pl(18:21), 'int32')) / 1e7;
-             alt        = double(typecast(pl(22:25), 'int32')) / 1000.0;
-             satellites = double(pl(27));
-             % pl(28:29) = padding
-             roll       = double(typecast(pl(30:33), 'single'));
-             pitch      = double(typecast(pl(34:37), 'single'));
-             yaw        = double(typecast(pl(38:41), 'single'));
+            if obsModeBtn.Value
+                obs_push(sprintf(['[Drone %d] t:%.3fs | d:(%.2f, %.2f, %.2f) | ' ...
+                    'GPS(Lat:%.5f, Lon:%.5f, Alt:%.1fm, Fix:%d, Sats:%d) | ' ...
+                    'Att(R:%.1f, P:%.1f, Y:%.1f deg) | ' ...
+                    'Vit(%.2f, %.2f, %.2f m/s) | Z:%.1fm'], ...
+                    droneId, t, d1, d2, d3, lat, lon, alt, fix_type, satellites, ...
+                    rollD, pitchD, yawD, vx, vy, vz, z));
+            end
+            end 
+            % ---------- Fin Trame télémetrie ----------
 
-             roll_corr  = deg2rad(roll);
-             pitch_corr = -deg2rad(pitch);
-             yaw_corr   = deg2rad(yaw);
-
-             droneState(droneId).roll  = roll_corr;
-             droneState(droneId).pitch = pitch_corr;
-             droneState(droneId).yaw   = yaw_corr;
-
-             Rx = [1 0 0; 0 cos(roll_corr) -sin(roll_corr); 0 sin(roll_corr) cos(roll_corr)];
-             Ry = [cos(pitch_corr) 0 sin(pitch_corr); 0 1 0; -sin(pitch_corr) 0 cos(pitch_corr)];
-             Rz = [cos(yaw_corr) -sin(yaw_corr) 0; sin(yaw_corr) cos(yaw_corr) 0; 0 0 1];
-             R  = Rz * Ry * Rx;
-             h(droneId).Vertices = (R * V')';
-
-             if isnan(lat0), lat0 = lat; lon0 = lon; end
-             x = (lon - lon0) * 111320 * cosd(lat0);   % est (m)
-             y = (lat - lat0) * 111320;                % nord (m)
-
-             ttl(droneId).String = {sprintf('Drone %d', droneId), ...
-                 sprintf('R: %.1f° | P: %.1f° | Y: %.1f°', roll, pitch, yaw), ...
-                 sprintf('Dist: %.2fm | Sats: %d', d, satellites)};
-
-             set(h_profil(droneId), 'XData', d, 'YData', z);
-             set(h_dessus(droneId), 'XData', x, 'YData', y);
-
-             newValues = { ...
-                 sprintf('%.2f', roll); sprintf('%.2f', pitch); sprintf('%.2f', yaw); ...
-                 sprintf('%.2f', d); sprintf('%.2f', alt); ...
-                 sprintf('%.7f', lat); sprintf('%.7f', lon); ...
-                 sprintf('%d', satellites); sprintf('%.3f', t)};
-             tblData(droneId).Data(:, 2) = newValues;
-         end
         end
          % 3) Rafraîchissement de l'interface
+         obs_flush();
          drawnow limitrate;
      end
 
@@ -349,16 +475,13 @@ end
             droneState(ii).pitch = 0;
             droneState(ii).yaw   = 0;
             droneState(ii).tPrev = [];
-        for ii = 1:3
             h(ii).Vertices = V;
             set(h_profil(ii), 'XData', NaN, 'YData', NaN);
             set(h_dessus(ii), 'XData', NaN, 'YData', NaN);
-        end    
         end
-        lat0 = NaN;          
+        lat0 = NaN;
         lon0 = NaN;
         buf  = uint8([]);
     end
-
 end
 

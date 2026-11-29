@@ -71,10 +71,3 @@ bool drones_get_speed(uint8_t id, Speed *speed) {
     *speed = d->speed;
     return true;
 }
-
-bool drones_get_speed(uint8_t id, Speed *speed) {
-    const D1 *d = get_valid_drone(id);
-    if (!d || !speed) return false;
-    *speed = d->speed;
-    return true;
-}

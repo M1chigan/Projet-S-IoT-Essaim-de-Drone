@@ -6,11 +6,12 @@
 // --------------- Variables -------------------
 //----------------------------------------------
 //Structure des datas pour faciliter la gestion d'information (Equivalent Objet java)
-struct Attitude { float roll = 0, pitch = 0, yaw = 0; };           // radians
-struct GPS      { int32_t lat_e7 = 0, lon_e7 = 0, alt_mm = 0;
-                  uint8_t fix_type = 0, satellites = 0; };
-struct Altitude { float amsl_m = 0; };                              // metres
-struct Speed {float vx = 0,vy = 0,vz = 0;}; 
+struct __attribute__((packed)) Attitude { float roll = 0, pitch = 0, yaw = 0; };                //[12 octects]
+struct __attribute__((packed)) GPS      { int32_t lat_e7 = 0, lon_e7 = 0, alt_mm = 0;
+                                          uint8_t fix_type = 0, satellites = 0; };              //[14 octects]
+struct __attribute__((packed)) Altitude { float amsl_m = 0; };                                  //[4 octects]
+struct __attribute__((packed)) Speed    { float vx = 0, vy = 0, vz = 0; };                      //[12 octects]
+
 
 // ---------------------------------------------
 // ----------- Fonction publiques --------------
