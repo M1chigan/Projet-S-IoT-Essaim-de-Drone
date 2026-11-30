@@ -5,14 +5,20 @@ function main()
     % Initialisation/lecture du port COM
     PORT = "COM7";   % À modifier selon le port de l'ESP
     s = serialport(PORT, 115200);
-    cleanupObj = onCleanup(@() clear('s'));
+    cleanupObj = onCleanup(@() close_port_silent());
     pause(1.5); flush(s);
     
     txtBuf = '';
     % Variables de package
-    LEN_TELEM = 60;
+    LEN_TELEM = 62;
     LEN_CONS  = 156;
     obsPending = {};
+    portOpen = true;
+
+    lastSeq = nan(1,3);   % dernier seq reçu par drone
+    nRx     = zeros(1,3); % paquets reçus
+    nLost   = zeros(1,3); % paquets perdus
+    maxGap  = zeros(1,3); % plus long trou consécutif
 
     % 3D du drone
     L = 2; W = 1; H = 0.3;
@@ -62,21 +68,25 @@ function main()
         'BackgroundColor', [0.2 0.2 0.2], 'FontColor', [1 1 1], ...
         'ValueChangedFcn', @executer);
 
-    function executer(src, ~)
+   function executer(src, ~)
     cmd = strtrim(src.Value);
     if isempty(cmd), return; end
 
+    if strcmpi(cmd, "/close")
+        close_port();  src.Value = '';  return;
+    elseif strcmpi(cmd, "/open")
+        open_port();   src.Value = '';  return;
+    end
+
     if startsWith(cmd, "!")
-        % --- Envoi vers l'ESP ---
         txt = extractAfter(cmd, 1);
         try
-            write(s, uint8([char(txt) newline]), "uint8");   % texte + '\n'
+            write(s, uint8([char(txt) newline]), "uint8");
             log_console("CONSOLE > " + txt);
         catch err
             log_console("Erreur envoi : " + err.message);
         end
     else
-        % --- Commande MATLAB ---
         try
             res = evalc("evalin('base', cmd)");
         catch err
@@ -140,6 +150,19 @@ end
         obsPending = {};
         obsLog.Value = {''};
     end
+    
+    function close_port()
+        if ~portOpen, log_console("Port déjà fermé."); return; end
+        portOpen = false;
+        try, delete(s); catch, end
+        s = [];
+        buf = uint8([]);
+        log_console("Port " + PORT + " fermé.");
+    end
+    
+    function close_port_silent()
+        try, delete(s); catch, end
+    end
 
     %Permet d'écrire les retours de la console
    function addText(bytes)
@@ -168,6 +191,19 @@ end
             end
         end
    end
+
+    function open_port()
+        if portOpen, log_console("Port déjà ouvert."); return; end
+        try
+            s = serialport(PORT, 115200);
+            pause(0.5); flush(s);
+            buf = uint8([]);
+            portOpen = true;
+            log_console("Port " + PORT + " rouvert.");
+        catch err
+            log_console("Échec ouverture : " + err.message);
+        end
+    end
 
     log_console("Application démarrée, port " + PORT + " ouvert.");
 
@@ -258,11 +294,12 @@ end
     paramNames = { ...
         'Roll (°)'; 'Pitch (°)'; 'Yaw (°)'; ...
         'd1'; 'd2'; 'd3'; ...
-        'Altitude z AMSL (m)'; 'Altitude GPS (m)'; ...
+        'Altitude z (m)'; 'Altitude GPS (m)'; ...
         'Latitude'; 'Longitude'; 'Fix GPS'; 'Satellites'; ...
         'Vx (m/s)'; 'Vy (m/s)'; 'Vz (m/s)'; ...
         'Vitesse sol (m/s)'; 'Vitesse 3D (m/s)'; ...
-        'Temps (s)'};
+        'Temps (s)';...
+        'Seq'; 'Perte (%)'; 'Max trous'};
     nParam = numel(paramNames);
     
     for i = 1:3
@@ -314,7 +351,7 @@ end
      %------------------------------------------------
      while isvalid(fig)
         
-        
+        if portOpen
          % 1) Lecture série
         n = s.NumBytesAvailable;
         if n > 0
@@ -376,39 +413,57 @@ end
             end
 
             % ---------- Cas 2 :  Trame télémetrie ----------
-          case LEN_TELEM   % 60 octets, pl(1) = type
+        case LEN_TELEM   % 62 octets, pl(1) = type
             droneId = double(pl(2));
             if droneId < 1 || droneId > 3, continue; end
         
-            t  = double(typecast(pl(3:6), 'uint32')) / 1000.0;
+            seq = double(typecast(pl(3:4), 'uint16'));
+            t   = double(typecast(pl(5:8), 'uint32')) / 1000.0;
         
-            d1 = double(typecast(pl(7:10),  'single'));
-            d2 = double(typecast(pl(11:14), 'single'));
-            d3 = double(typecast(pl(15:18), 'single'));
+            d1 = double(typecast(pl(9:12),  'single'));
+            d2 = double(typecast(pl(13:16), 'single'));
+            d3 = double(typecast(pl(17:20), 'single'));
             d  = d1;
         
             % Attitude (radians)
-            roll  = double(typecast(pl(19:22), 'single'));
-            pitch = double(typecast(pl(23:26), 'single'));
-            yaw   = double(typecast(pl(27:30), 'single'));
+            roll  = double(typecast(pl(21:24), 'single'));
+            pitch = double(typecast(pl(25:28), 'single'));
+            yaw   = double(typecast(pl(29:32), 'single'));
         
             % GPS
-            lat        = double(typecast(pl(31:34), 'int32')) / 1e7;
-            lon        = double(typecast(pl(35:38), 'int32')) / 1e7;
-            alt        = double(typecast(pl(39:42), 'int32')) / 1000.0;   % mm -> m
-            fix_type   = double(pl(43));
-            satellites = double(pl(44));
+            lat        = double(typecast(pl(33:36), 'int32')) / 1e7;
+            lon        = double(typecast(pl(37:40), 'int32')) / 1e7;
+            alt        = double(typecast(pl(41:44), 'int32')) / 1000.0;   % mm -> m
+            fix_type   = double(pl(45));
+            satellites = double(pl(46));
         
             % Vitesse (m/s)
-            vx = double(typecast(pl(45:48), 'single'));
-            vy = double(typecast(pl(49:52), 'single'));
-            vz = double(typecast(pl(53:56), 'single'));
+            vx = double(typecast(pl(47:50), 'single'));
+            vy = double(typecast(pl(51:54), 'single'));
+            vz = double(typecast(pl(55:58), 'single'));
         
             % Altitude AMSL (m)
-            z  = double(typecast(pl(57:60), 'single'));
+            z  = double(typecast(pl(59:62), 'single'));
+        
+            % ---- Mesure des pertes ----
+            if ~isnan(lastSeq(droneId))
+                gap = mod(seq - lastSeq(droneId), 65536);
+                if gap == 0
+                    % doublon : on ignore
+                elseif gap < 1000
+                    nLost(droneId) = nLost(droneId) + gap - 1;
+                    maxGap(droneId) = max(maxGap(droneId), gap - 1);
+                else
+                    % drone redémarré : on repart de zéro
+                    nLost(droneId) = 0; nRx(droneId) = 0; maxGap(droneId) = 0;
+                end
+            end
+            lastSeq(droneId) = seq;
+            nRx(droneId) = nRx(droneId) + 1;
+            lossPct = 100 * nLost(droneId) / (nRx(droneId) + nLost(droneId));
         
             % Angles en radians pour les matrices, en degrés pour l'affichage
-            roll_corr = roll;  pitch_corr = pitch;  yaw_corr = yaw;
+            roll_corr = - roll;  pitch_corr = pitch;  yaw_corr = yaw;
             rollD = rad2deg(roll); pitchD = rad2deg(pitch); yawD = rad2deg(yaw);
         
             droneState(droneId).roll  = roll_corr;
@@ -443,7 +498,8 @@ end
                 sprintf('%d', fix_type); sprintf('%d', satellites); ...
                 sprintf('%.2f', vx); sprintf('%.2f', vy); sprintf('%.2f', vz); ...
                 sprintf('%.2f', vSol); sprintf('%.2f', v3D); ...
-                sprintf('%.3f', t)};
+                sprintf('%.3f', t); ...
+                sprintf('%d', seq); sprintf('%.2f', lossPct); sprintf('%d', maxGap(droneId))};
             tblData(droneId).Data(:, 2) = newValues;
 
             if obsModeBtn.Value
@@ -456,11 +512,13 @@ end
             end
             end 
             % ---------- Fin Trame télémetrie ----------
-
+        
+        end
         end
          % 3) Rafraîchissement de l'interface
          obs_flush();
          drawnow limitrate;
+       
      end
 
 
@@ -478,10 +536,12 @@ end
             h(ii).Vertices = V;
             set(h_profil(ii), 'XData', NaN, 'YData', NaN);
             set(h_dessus(ii), 'XData', NaN, 'YData', NaN);
+            
         end
         lat0 = NaN;
         lon0 = NaN;
         buf  = uint8([]);
+        lastSeq(:) = NaN; nRx(:) = 0; nLost(:) = 0; maxGap(:) = 0;
     end
 end
 

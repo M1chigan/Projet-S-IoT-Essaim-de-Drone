@@ -5,7 +5,7 @@
 #include "uwb_driver.h"
 #include "esp_now_driver.h"
 #include "console_driver.h"
-
+#include "multi_threading.h"
 // Librairies externes
 #include <Arduino.h>
 #include <HardwareSerial.h>
@@ -50,23 +50,10 @@ void setup() {
     LOG("Pret");
     say("Drone en ligne et pret !");
     last_time_ms = millis();
+
+multitache_start(); 
 }
 
 void loop() {
-
-    static uint32_t last = 0;
-    uint32_t now = millis();
-    if (now - last >= 50) {      // 20 Hz
-        last += 50;                // évite la dérive (au lieu de last = now)
-        GPS gps;       gps.lat_e7 = 470000000; gps.lon_e7 = 20000000; gps.alt_mm = 150000;
-                gps.fix_type = 3;       gps.satellites = 12;
-        Speed speed;   speed.vx = 1.0f; speed.vy = 2.0f; speed.vz = 3.0f;
-        Altitude z;    z.amsl_m = 150.0f;
-        Attitude a;    a.roll = 0.1f; a.pitch = 0.2f; a.yaw = 0.3f;
-
-        send2all(1.0f, 2.0f, 3.0f, z, a, gps, speed);
-    }
-    
-    pixhawk_update();
-    console_update();  
+    vTaskDelay(portMAX_DELAY); 
 }

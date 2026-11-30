@@ -32,6 +32,7 @@ static uint8_t D2_MAC[6] = {0xCC, 0xDB, 0xA7, 0x07, 0xB9, 0x78};
 static uint8_t D3_MAC[6] = {0x0C, 0xB8, 0x15, 0x6D, 0x5C, 0x30}; 
 static uint8_t D4_MAC[6] = {0x0C, 0xB8, 0x15, 0x6D, 0x4E, 0x74}; 
 
+static uint16_t s_seq = 0;
 
 // ---------------------------------------------
 // ----- OnRecv (Active quand message reçu) ----
@@ -51,7 +52,7 @@ static void onRecv(const uint8_t* mac, const uint8_t* data, int len) {
 }
 
 bool initcom() {
-
+  
   WiFi.mode(WIFI_STA);
   WiFi.disconnect();
   esp_wifi_set_channel(CHANNEL, WIFI_SECOND_CHAN_NONE);
@@ -126,7 +127,7 @@ void send2all(float d1,float d2,float d3, Altitude z, const Attitude& a, const G
     p.d1 = d1;  p.d2 = d2;  p.d3 = d3;
     p.z = z;
     p.a = a;  p.gps = gps; p.speed= speed;
-
+    p.seq = s_seq++;
   esp_now_send(BCAST, (uint8_t*)&p, sizeof(p));
 }
 

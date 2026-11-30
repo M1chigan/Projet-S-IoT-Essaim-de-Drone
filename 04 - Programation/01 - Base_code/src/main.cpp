@@ -66,7 +66,19 @@ void executeCommand(String cmd) {
   arg.toLowerCase();
   arg2.toLowerCase();
 
-
+  if (verbe == "drone") {
+    int id = arg.toInt();
+    switch (id) {
+    case (1):
+      DRONE_ID = 1; 
+    case (2):
+      DRONE_ID = 2; 
+    case (3):
+      DRONE_ID = 3;
+    }
+    Serial.printf("Drone %d choisi\n", DRONE_ID);
+    return;
+  }
   // [1] status
   if (verbe == "status") {
     send2drone(DRONE_ID, CMD_STATUS, 0);

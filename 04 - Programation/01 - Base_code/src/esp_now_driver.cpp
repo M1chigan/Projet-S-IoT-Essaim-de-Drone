@@ -18,6 +18,7 @@
 struct __attribute__((packed)) Pkt {
   uint8_t  type;      //PKT_TELEM [1 octect]
   uint8_t  id;                  //[1 octect]
+  uint16_t seq;                 //[2 octects]
   uint32_t t_ms;                //[4 octects]
   float    d1,d2,d3;            //[12 octects]
   Attitude a;                   //[12 octects]

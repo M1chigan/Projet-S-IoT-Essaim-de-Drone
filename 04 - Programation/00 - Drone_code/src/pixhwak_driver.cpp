@@ -10,9 +10,7 @@
 #include "uwb_sim.h"
 #endif
 
-// ---------------------------------------------------------------
-//  Port utilise pour MAVLink : un SEUL port, pour lecture ET ecriture
-// ---------------------------------------------------------------
+
 #if SIM_MODE
   static HardwareSerial& s_serial = Serial;    // USB -> bridge.py
 #else
@@ -65,7 +63,7 @@ struct StreamReq {
 static StreamReq s_streams[S_COUNT] = {
   { MAVLINK_MSG_ID_ATTITUDE,            10.0f, 1000, 0, 0 },
   { MAVLINK_MSG_ID_GLOBAL_POSITION_INT,  5.0f, 1000, 0, 0 },
-  { MAVLINK_MSG_ID_GPS_RAW_INT,          2.0f, 2000, 0, 0 },
+  { MAVLINK_MSG_ID_GPS_RAW_INT,          10.0f, 2000, 0, 0 },
 };
 
 // ---------------------------------------------------------------
@@ -181,19 +179,18 @@ void pixhawk_update() {
         break;
       }
 
-      case MAVLINK_MSG_ID_LOCAL_POSITION_NED: {
-        mavlink_local_position_ned_t lp;
-        mavlink_msg_local_position_ned_decode(&msg, &lp);
-        s_speed.vx = lp.vx; s_speed.vy=lp.vy; s_speed.vz=lp.vz;
-        s_speed_new = true;
-        break;
-      }
-
       case MAVLINK_MSG_ID_GLOBAL_POSITION_INT: {
         mavlink_global_position_int_t gp;
         mavlink_msg_global_position_int_decode(&msg, &gp);
-        s_alt.amsl_m = gp.alt / 1000.0f;            // mm -> m
-        s_alt_new = true;
+
+        s_alt.amsl_m = gp.alt / 1000.0f;          // mm -> m (AMSL)
+        s_alt_new    = true;
+
+        s_speed.vx = gp.vx / 100.0f;              // cm/s -> m/s (nord)
+        s_speed.vy = gp.vy / 100.0f;              // est
+        s_speed.vz = gp.vz / 100.0f;              // bas (positif vers le bas)
+        s_speed_new = true;
+
         s_streams[S_POS].last_rx = t;
         break;
       }

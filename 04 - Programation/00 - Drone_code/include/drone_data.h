@@ -31,11 +31,18 @@ typedef D1 D3; //Créer une nouvelle struture D3 même que D1
 // ---------- Fonctions publiques --------------
 //----------------------------------------------
 void drones_data_population(Pkt p); //Permet de populer les variables d'état du drone
-void refresh_state_drone ();
 
+
+//---------------- Getter ---------------------
 bool drones_get_speed(uint8_t id,Speed* speed); //Getter de la speed pour un drone spécifique
 bool drones_get_attitude(uint8_t id,Attitude* att); //Getter de l'attitude pour un drone spécifique
 bool drones_get_altitude(uint8_t id, Altitude* alt); //Getter de l'altitude pour un drone spécifique
 bool drones_get_GPS(uint8_t id, GPS* gps); //Getter du GPS pour un drone spécifique
 
+//---------------- Setter ---------------------
+bool drone_set_uwb(uint8_t id, float dist);
+bool drone_set_GPS(const GPS &gps);
+bool drone_set_attitude(const Attitude &att);
+bool drone_set_altitude(const Altitude &alt);
+bool drone_set_speed(const Speed &speed);
 

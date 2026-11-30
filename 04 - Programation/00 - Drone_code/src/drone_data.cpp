@@ -1,10 +1,11 @@
 #include <Arduino.h>
+#include "config.h"
 #include "drone_data.h"
+
 
 static D1 drone1;
 static D2 drone2;
 static D3 drone3;
-
 
 #define FILL_DRONE(dst, p)                 \
     do {                                   \
@@ -21,8 +22,7 @@ static D3 drone3;
         (dst).valid    = true;             \
     } while (0)
 
-
-// Retourne un pointeur vers l'état du drone, ou nullptr si l'id est invalide / données absentes
+// Accesseur en lecture : nullptr si id invalide ou drone sans données
 static const D1 *get_valid_drone(uint8_t id) {
     const D1 *d = nullptr;
     switch (id) {
@@ -34,22 +34,96 @@ static const D1 *get_valid_drone(uint8_t id) {
     return d->valid ? d : nullptr;
 }
 
+// Accesseur en écriture : ne vérifie pas valid (nécessaire pour la 1re mesure)
+static D1 *get_drone_mut(uint8_t id) {
+    switch (id) {
+        case 1: return &drone1;
+        case 2: return &drone2;
+        case 3: return &drone3;
+        default: return nullptr;
+    }
+}
+
 void drones_data_population(Pkt p) {
-    if (p.type != PKT_TELEM) return;   // à décommenter si PKT_TELEM est défini
+    if (p.type != PKT_TELEM) return;
     switch (p.id) {
         case 1: FILL_DRONE(drone1, p); break;
         case 2: FILL_DRONE(drone2, p); break;
         case 3: FILL_DRONE(drone3, p); break;
-        default: break; // id inconnu : on ignore
+        default: break;
     }
 }
 
-void refresh_state_drone() {
-    uint32_t now = millis();
-    if (drone1.valid && (now - drone1.last_ms) > DRONE_TIMEOUT_MS) drone1.valid = false;
-    if (drone2.valid && (now - drone2.last_ms) > DRONE_TIMEOUT_MS) drone2.valid = false;
-    if (drone3.valid && (now - drone3.last_ms) > DRONE_TIMEOUT_MS) drone3.valid = false;
+// ---------------------------------------------
+// ------------------ Setter  -------------------
+//----------------------------------------------
+
+// id : drone avec qui on a mesuré la distance (1..DRONE_COUNT)
+// Stocke la distance dans le drone local (DRONE_ID) : d[id-1]
+bool drone_set_uwb(uint8_t id, float dist) {
+    if (id < 1 || id > DRONE_COUNT || id == DRONE_ID) return false;
+    if (!isfinite(dist) || dist < 0.0f) return false;
+
+    D1 *me = get_drone_mut(DRONE_ID);
+    if (!me) return false;
+
+    me->d[id - 1] = dist;
+    me->last_ms   = millis();
+    me->valid     = true;
+    return true;
 }
+
+bool drone_set_GPS(const GPS &gps) {
+    D1 *me = get_drone_mut(DRONE_ID);
+    if (!me) return false;
+
+    me->gps     = gps;
+    me->last_ms = millis();
+    me->valid   = true;
+    return true;
+}
+
+bool drone_set_attitude(const Attitude &att) {
+    if (!isfinite(att.roll) || !isfinite(att.pitch) || !isfinite(att.yaw)) return false;
+
+    D1 *me = get_drone_mut(DRONE_ID);
+    if (!me) return false;
+
+    me->attitude = att;
+    me->last_ms  = millis();
+    me->valid    = true;
+    return true;
+}
+
+bool drone_set_altitude(const Altitude &alt) {
+    if (!isfinite(alt.amsl_m)) return false;
+
+    D1 *me = get_drone_mut(DRONE_ID);
+    if (!me) return false;
+
+    me->altitude = alt;
+    me->z        = alt;      // comme FILL_DRONE : altitude et z reçoivent la même valeur
+    me->last_ms  = millis();
+    me->valid    = true;
+    return true;
+}
+
+bool drone_set_speed(const Speed &speed) {
+    if (!isfinite(speed.vx) || !isfinite(speed.vy) || !isfinite(speed.vz)) return false;
+
+    D1 *me = get_drone_mut(DRONE_ID);
+    if (!me) return false;
+
+    me->speed   = speed;
+    me->last_ms = millis();
+    me->valid   = true;
+    return true;
+}
+
+
+// ---------------------------------------------
+// ------------------ Getter -------------------
+//----------------------------------------------
 
 bool drones_get_altitude(uint8_t id, Altitude *alt) {
     const D1 *d = get_valid_drone(id);
@@ -69,5 +143,21 @@ bool drones_get_speed(uint8_t id, Speed *speed) {
     const D1 *d = get_valid_drone(id);
     if (!d || !speed) return false;
     *speed = d->speed;
+    return true;
+}
+
+bool drones_get_attitude(uint8_t id, Attitude *att) {
+    const D1 *d = get_valid_drone(id);
+    if (!d || !att) return false;
+    *att = d->attitude;
+    return true;
+}
+
+// Lecture de la distance mesurée vers le drone id
+bool drones_get_dist(uint8_t id, float *dist) {
+    if (id < 1 || id > DRONE_COUNT || !dist) return false;
+    const D1 *me = get_valid_drone(DRONE_ID);
+    if (!me) return false;
+    *dist = me->d[id - 1];
     return true;
 }
