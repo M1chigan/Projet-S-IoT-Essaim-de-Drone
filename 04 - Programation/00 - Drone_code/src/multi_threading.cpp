@@ -55,7 +55,6 @@ static void taskComm(void *arg) {
     bool ok = drones_get_GPS(DRONE_ID, &gps)
            && drones_get_speed(DRONE_ID, &speed)
            && drones_get_altitude(DRONE_ID, &z);
-    // attitude : ajoute drones_get_attitude(DRONE_ID, &att) (déjà dans ton .h)
     drones_get_attitude(DRONE_ID, &att);
 
 
@@ -71,7 +70,6 @@ static void taskPixhawk(void *arg) {
   TickType_t last = xTaskGetTickCount();
   bool wasConnected = false;
   uint32_t lastWarn = 0;
-  say("TaskPixhawk");
 
   for (;;) {
     pixhawk_update();

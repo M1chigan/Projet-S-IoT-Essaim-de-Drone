@@ -68,14 +68,11 @@ void executeCommand(String cmd) {
 
   if (verbe == "drone") {
     int id = arg.toInt();
-    switch (id) {
-    case (1):
-      DRONE_ID = 1; 
-    case (2):
-      DRONE_ID = 2; 
-    case (3):
-      DRONE_ID = 3;
+    if (id < 1 || id > 3) {
+      Serial.printf("Id invalide : '%s' (1..%d)\n", arg.c_str(), 3);
+      return;
     }
+    DRONE_ID = id;
     Serial.printf("Drone %d choisi\n", DRONE_ID);
     return;
   }

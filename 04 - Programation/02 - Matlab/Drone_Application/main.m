@@ -463,7 +463,7 @@ end
             lossPct = 100 * nLost(droneId) / (nRx(droneId) + nLost(droneId));
         
             % Angles en radians pour les matrices, en degrés pour l'affichage
-            roll_corr = - roll;  pitch_corr = pitch;  yaw_corr = yaw;
+            roll_corr = - roll;  pitch_corr = pitch;  yaw_corr = - yaw;
             rollD = rad2deg(roll); pitchD = rad2deg(pitch); yawD = rad2deg(yaw);
         
             droneState(droneId).roll  = roll_corr;
