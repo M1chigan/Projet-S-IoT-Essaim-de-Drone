@@ -161,3 +161,13 @@ bool drones_get_dist(uint8_t id, float *dist) {
     *dist = me->d[id - 1];
     return true;
 }
+
+bool drones_get_uwb(float d[3]) {
+    if (!d) return false;
+    const D1 *me = get_valid_drone(DRONE_ID);
+    if (!me) return false;
+    d[0] = me->d[0];
+    d[1] = me->d[1];
+    d[2] = me->d[2];
+    return true;
+}

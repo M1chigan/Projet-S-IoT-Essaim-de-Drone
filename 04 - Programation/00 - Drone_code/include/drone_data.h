@@ -7,7 +7,6 @@
 //----------------------------------------------
 // --------------- Variables -------------------
 //----------------------------------------------
-#define DRONE_COUNT        3
 #define DRONE_TIMEOUT_MS   1000  // au-delà, les données sont considérées périmées
 
 
@@ -38,6 +37,7 @@ bool drones_get_speed(uint8_t id,Speed* speed); //Getter de la speed pour un dro
 bool drones_get_attitude(uint8_t id,Attitude* att); //Getter de l'attitude pour un drone spécifique
 bool drones_get_altitude(uint8_t id, Altitude* alt); //Getter de l'altitude pour un drone spécifique
 bool drones_get_GPS(uint8_t id, GPS* gps); //Getter du GPS pour un drone spécifique
+bool drones_get_uwb(float d[3]);//Getter des distance
 
 //---------------- Setter ---------------------
 bool drone_set_uwb(uint8_t id, float dist);

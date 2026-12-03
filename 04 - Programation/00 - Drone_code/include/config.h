@@ -1,9 +1,11 @@
 #pragma once
+#include "drone_data.h"
 #include <stdint.h>
 
 
 //Drone ID : Représentent l'identifiant du drone 
-constexpr uint8_t DRONE_ID   = 1;  
+constexpr uint8_t DRONE_ID   = 3;  
+constexpr uint8_t DRONE_COUNT   = 3;  
 
 //TSSYD définie par le pixhawk (1 pour tout le monde)
 #define TARGET_SYSID  1

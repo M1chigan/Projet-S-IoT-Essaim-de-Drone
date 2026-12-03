@@ -273,7 +273,7 @@ end
      axD = uiaxes(vizGrid_2);          %vue du dessus
      hold(axD, 'on'); grid(axD, 'on');
      axis(axD, 'equal');
-     xlim(axD, [-60 60]); ylim(axD, [-60 60]);
+     xlim(axD, [-10 10]); ylim(axD, [-10 10]);
      view(axD, 2);
      axD.Color = 'k'; axD.XColor = 'w'; axD.YColor = 'w';
      xlabel(axD, 'Est (m)'); ylabel(axD, 'Nord (m)');
