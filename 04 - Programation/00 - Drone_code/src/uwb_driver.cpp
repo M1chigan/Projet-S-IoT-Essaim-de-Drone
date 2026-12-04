@@ -16,8 +16,13 @@
 
 // Antenna et module config :
 static constexpr uint16_t NETWORK_ID          = 0xDECA;
-static constexpr uint16_t ANTENNA_DELAY_TICKS = 16436;
-static constexpr double   DISTANCE_PER_TICK   = 0.00469176368; 
+static constexpr uint16_t ANTENNA_DELAY_TABLE[UWB_MAX_DRONES] = {
+    16436 + 42,       // drone 1
+    16436,  // drone 2 
+};
+static constexpr uint16_t ANTENNA_DELAY_TICKS = ANTENNA_DELAY_TABLE[DRONE_ID - 1];
+
+static constexpr double   DISTANCE_PER_TICK   = 0.00469176368; //en metres
 static constexpr int64_t  MASK_40BIT          = 0xFFFFFFFFFFLL; 
 
 // Types de messages & Broadcast :

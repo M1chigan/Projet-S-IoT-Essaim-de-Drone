@@ -9,6 +9,7 @@
 
 // ---------------- Include -----------------
 #include <Arduino.h>
+#include <future>
 #include <math.h>
 #include <stdarg.h>
 #include "console_driver.h"
@@ -23,6 +24,7 @@ static constexpr float MAX_TAKEOFF_M = 30.0f;
 static constexpr float MAX_MOVE_M    = 50.0f;
 static constexpr float MAX_Z_M       = 30.0f;
 static constexpr float MAX_TURN_DEG  = 360.0f;
+bool launch = false;
 
 // Modes de la console -> custom_mode ArduCopter
 static const uint8_t MODE_TO_ARDU[7]   = { 0, 4, 9, 6, 0, 5, 3 };
@@ -102,6 +104,11 @@ void process_order(uint8_t commande, float arg, float arg2) {
       } else {
         say("GO %s refuse (%.0f)", GO_NAME[type], arg2);
       }
+      break;
+    }
+    case CMD_LAUNCH: {
+      launch = arg > 0.5f;
+      say(launch ? "Launch envoye" : "Launch envoye");
       break;
     }
 
