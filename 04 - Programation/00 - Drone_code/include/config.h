@@ -4,14 +4,13 @@
 
 
 //Drone ID : Représentent l'identifiant du drone 
-<<<<<<< Updated upstream
-constexpr uint8_t DRONE_ID   = 2;  
-constexpr uint8_t DRONE_COUNT   = 2;  
-constexpr uint8_t UWB_MAX_DRONES = DRONE_COUNT;
+
 
 =======
 constexpr uint8_t DRONE_ID   = 1;  
 constexpr uint8_t DRONE_COUNT   = 2;  
+constexpr uint8_t UWB_MAX_DRONES = DRONE_COUNT;
+
 static constexpr uint8_t LEADER_ID = 1;
 >>>>>>> Stashed changes
 //TSSYD définie par le pixhawk (1 pour tout le monde)
