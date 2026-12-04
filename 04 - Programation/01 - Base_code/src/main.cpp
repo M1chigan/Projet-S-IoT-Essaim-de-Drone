@@ -16,7 +16,8 @@ bool echoMode = true;
 #define CMD_ARM     4
 #define CMD_GO      5
 #define CMD_PARAM   6
-#define CMD_LAUNCH  7 
+#define CMD_FOLLOW  7
+
 
 struct ModeEntry { const char* name; uint8_t num; };
 const ModeEntry MODES[] = {
@@ -136,11 +137,11 @@ void executeCommand(String cmd) {
     return;
   }
 
-  if (verbe == "launch") {
+  if (verbe == "Follow") {
     arg.toUpperCase();                        // accepte on, On, ON
     if (arg == "ON" || arg == "OFF") {
       bool on = (arg == "ON");
-      send2drone(DRONE_ID, CMD_LAUNCH, on ? 1 : 0);
+      send2drone(DRONE_ID, CMD_FOLLOW, on ? 1 : 0);
       Serial.println(on ? "Launch envoye" : "Launch envoye");
     } else {
       Serial.println("Usage: Launch <ON|OFF>");

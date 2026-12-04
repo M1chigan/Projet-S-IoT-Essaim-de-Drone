@@ -13,12 +13,7 @@
 #define CMD_ARM     4
 #define CMD_GO      5
 #define CMD_PARAM   6
-<<<<<<< Updated upstream
-#define CMD_LAUNCH  7
-=======
-#define CMD_FOLLOW_START 7
-#define CMD_FOLLOW_STOP  8
->>>>>>> Stashed changes
+#define CMD_FOLLOW  7
 
 uint8_t LAUNCH =0;
 //----------------------------------------------
