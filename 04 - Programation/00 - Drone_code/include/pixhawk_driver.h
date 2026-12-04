@@ -34,7 +34,7 @@ void move_body(float avant = 0, float droite = 0, float bas = 0); //Permet de bo
 void move_ned(float nord = 0, float est = 0, float bas = 0); //Permet de bouger dans le repère géographique (nord de 10, est de -20)
 void set_velocity_body(float vx = 0, float vy = 0, float vz = 0);  //Permet de fixer la vitesse dans les axes
 void set_yaw(float deg, bool relatif = true, bool horaire = true); //Permet d'établir de faire les rotations 
-
+void set_velocity_ned(float vn, float ve, float vd, float yaw);
 void sim_report(const char* name, float value); //Obetnir les donnés de la simulation (Attitude, GPS, Altitude)
 
 void pixhawk_arm(bool on); //Permet d'armer le drone

@@ -16,6 +16,7 @@
 #include "config.h"
 #include "pixhawk_driver.h"      // pixhawk_arm, move_body, ...
 #include "esp_now_driver.h"      // send_msg2base
+#include "multi_threading.h" 
 
 
 
@@ -111,6 +112,14 @@ void process_order(uint8_t commande, float arg, float arg2) {
       say(launch ? "Launch envoye" : "Launch envoye");
       break;
     }
+
+    case CMD_FOLLOW_START: 
+      follow_request(1, arg);  
+      break;   // arg = distance en m
+      
+    case CMD_FOLLOW_STOP:  
+    follow_request(2, 0);   
+     break;
 
     default:
       say("Commande %u inconnue", commande);

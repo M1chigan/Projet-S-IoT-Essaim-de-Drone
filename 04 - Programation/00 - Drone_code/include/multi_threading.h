@@ -9,3 +9,4 @@
 //----------------------------------------------
 void multitache_start();
 
+void follow_request(int r, float d);

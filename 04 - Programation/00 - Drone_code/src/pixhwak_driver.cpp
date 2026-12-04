@@ -52,7 +52,7 @@ static uint8_t  s_last_severity = 255;
 static bool     s_status_new = false;
 
 // Messages que l'on veut recevoir en continu
-enum { S_ATT = 0, S_POS = 1, S_GPS = 2, S_COUNT = 3 };
+enum { S_ATT = 0, S_POS = 1, S_GPS = 2, S_LPOS=3, S_COUNT = 4 };
 struct StreamReq {
   uint16_t msgid;
   float    hz;
@@ -64,6 +64,7 @@ static StreamReq s_streams[S_COUNT] = {
   { MAVLINK_MSG_ID_ATTITUDE,            10.0f, 1000, 0, 0 },
   { MAVLINK_MSG_ID_GLOBAL_POSITION_INT,  5.0f, 1000, 0, 0 },
   { MAVLINK_MSG_ID_GPS_RAW_INT,          10.0f, 2000, 0, 0 },
+  { MAVLINK_MSG_ID_LOCAL_POSITION_NED,  10.0f, 1000, 0, 0 },
 };
 
 // ---------------------------------------------------------------
@@ -273,6 +274,16 @@ void set_velocity_body(float vx, float vy, float vz) {
   sendMessage(msg);
 }
 
+// Vitesse NED (m/s) + cap absolu (rad) : à renvoyer à 10-20 Hz
+void set_velocity_ned(float vn, float ve, float vd, float yaw) {
+  mavlink_message_t msg;
+  mavlink_msg_set_position_target_local_ned_pack(
+      OUR_SYSID, OUR_COMPONENT_ID, &msg, millis(), TARGET_SYSID, s_target_comp,
+      MAV_FRAME_LOCAL_NED, 0x09C7,        // vitesse + cap (position, accélération, vitesse de lacet ignorés)
+      0, 0, 0, vn, ve, vd, 0, 0, 0, yaw, 0);
+  sendMessage(msg);
+}
+
 // Rotation : angle en degres, relatif au cap actuel ou absolu, sens horaire ou non
 void set_yaw(float deg, bool relatif, bool horaire) {
   sendCommand(MAV_CMD_CONDITION_YAW,
@@ -296,7 +307,7 @@ bool pixhawk_get_gps(GPS* g) {
 }
 bool pixhawk_get_speed (Speed* s) {
   if (!s_speed_new) return false;
-  s_gps_new = false;  *s = s_speed;  return true;
+  s_speed_new = false;  *s = s_speed;  return true;
 }
 bool pixhawk_get_altitude(Altitude* a) {
   if (!s_alt_new) return false;
