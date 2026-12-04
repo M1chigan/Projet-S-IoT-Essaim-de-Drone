@@ -20,6 +20,9 @@ static D3 drone3;
         (dst).t_ms     = (p).t_ms;         \
         (dst).last_ms  = millis();         \
         (dst).valid    = true;             \
+        (dst).last_ms  = millis();         \
+        (dst).speed_ms = millis();         \
+        (dst).valid    = true;             \
     } while (0)
 
 // Accesseur en lecture : nullptr si id invalide ou drone sans données
@@ -70,6 +73,7 @@ bool drone_set_uwb(uint8_t id, float dist) {
     me->d[id - 1] = dist;
     me->last_ms   = millis();
     me->valid     = true;
+    me->d_ms[id - 1] = millis();
     return true;
 }
 
@@ -117,6 +121,7 @@ bool drone_set_speed(const Speed &speed) {
     me->speed   = speed;
     me->last_ms = millis();
     me->valid   = true;
+    me->speed_ms = millis();
     return true;
 }
 
@@ -171,3 +176,23 @@ bool drones_get_uwb(float d[3]) {
     d[2] = me->d[2];
     return true;
 }
+
+uint32_t drones_age_ms(uint8_t id) {
+    const D1 *d = get_valid_drone(id);
+    if (!d) return UINT32_MAX;
+    return millis() - d->last_ms;
+}
+
+uint32_t drones_speed_age_ms(uint8_t id) {
+    const D1 *d = get_valid_drone(id);
+    if (!d || d->speed_ms == 0) return UINT32_MAX;
+    return millis() - d->speed_ms;
+}
+
+uint32_t drones_dist_age_ms(uint8_t id) {
+    if (id < 1 || id > DRONE_COUNT) return UINT32_MAX;
+    const D1 *me = get_valid_drone(DRONE_ID);
+    if (!me || me->d_ms[id - 1] == 0) return UINT32_MAX;
+    return millis() - me->d_ms[id - 1];
+}
+

@@ -135,7 +135,7 @@ static void taskCorrection(void *arg) {
           bool ok = follower_update(&o);
           if (ok) {
             yaw_last = o.yaw_cmd;
-            if (!FOLLOW_DRYRUN) set_velocity_ned(o.u.x, o.u.y, 0.0f, o.yaw_cmd);
+            if (!FOLLOW_DRYRUN) set_velocity_ned(o.u.x, o.u.y,o.vd, o.yaw_cmd);
           } else {
             if (!FOLLOW_DRYRUN) set_velocity_ned(0, 0, 0, yaw_last);   // données périmées : freinage
           }

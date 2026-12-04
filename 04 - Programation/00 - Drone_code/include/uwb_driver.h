@@ -3,8 +3,6 @@
 
 
 
-//Fixe le max de drone pour le TDMA
-constexpr uint8_t UWB_MAX_DRONES = 2;
 
 
 
